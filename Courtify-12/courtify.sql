@@ -1,0 +1,30 @@
+CREATE DATABASE IF NOT EXISTS courtify12 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE courtify12;
+CREATE TABLE IF NOT EXISTS pengguna (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ nama VARCHAR(100) NOT NULL,
+ peran ENUM('admin','pemesan') NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS lapangan (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ nama VARCHAR(60) NOT NULL UNIQUE,
+ tarif INT UNSIGNED NOT NULL,
+ admin_id INT UNSIGNED NOT NULL,
+ FOREIGN KEY(admin_id) REFERENCES pengguna(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS reservasi (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ pemesan_id INT UNSIGNED NOT NULL,
+ lapangan_id INT UNSIGNED NOT NULL,
+ tanggal DATE NOT NULL,
+ jam TINYINT UNSIGNED NOT NULL,
+ durasi TINYINT UNSIGNED NOT NULL,
+ tarif INT UNSIGNED NOT NULL,
+ CHECK(jam>=8 AND durasi>0 AND jam+durasi<=22),
+ INDEX jadwal(lapangan_id,tanggal,jam),
+ FOREIGN KEY(pemesan_id) REFERENCES pengguna(id),
+ FOREIGN KEY(lapangan_id) REFERENCES lapangan(id)
+) ENGINE=InnoDB;
+INSERT IGNORE INTO pengguna VALUES (1,'Dina','admin'),(2,'Siti','pemesan'),(3,'Andi','pemesan'),(4,'Raka','pemesan');
+INSERT IGNORE INTO lapangan VALUES (1,'Futsal A',100000,1),(2,'Badminton B',50000,1),(3,'Padel C',180000,1);
+INSERT IGNORE INTO reservasi VALUES (1,2,1,CURRENT_DATE,16,2,100000),(2,3,2,CURRENT_DATE,17,1,50000),(3,4,3,CURRENT_DATE,19,2,180000);
